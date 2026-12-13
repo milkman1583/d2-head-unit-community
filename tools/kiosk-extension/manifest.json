@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Head unit Home button",
+  "version": "1.2",
+  "description": "Adds a chrome Home button over apps opened from the head unit, returns to the head unit if an app page can't load, and closes video apps while the truck is moving.",
+  "permissions": [
+    "webNavigation"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "home.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "host_permissions": [
+    "http://localhost:8080/*"
+  ]
+}

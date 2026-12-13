@@ -1,0 +1,10 @@
+# Your own music and anything personal stays off GitHub
+music/
+config.json
+probe*.txt
+__pycache__/
+*.pyc
+.venv/
+config.backup*.json
+emblem-custom.*
+emblem.png

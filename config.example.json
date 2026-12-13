@@ -1,0 +1,73 @@
+{
+  "name": "My D2",
+  "mpd": {
+    "host": "localhost",
+    "port": 6600
+  },
+  "ui": {
+    "width": 1280,
+    "height": 720
+  },
+  "boot": {
+    "style": "grille",
+    "emblem": "emblem-custom.png",
+    "remove_white_edges": true,
+    "min_seconds": 2.6
+  },
+  "cameras": [
+    {
+      "id": "front",
+      "name": "Front",
+      "source": "test:pattern",
+      "mirror": false
+    },
+    {
+      "id": "rear",
+      "name": "Rear",
+      "source": "test:bars",
+      "mirror": true
+    }
+  ],
+  "radio": {
+    "output": "default",
+    "gain": "auto"
+  },
+  "carplay": {
+    "app": "~/LIVI.AppImage"
+  },
+  "apps": [
+    {
+      "id": "plexamp",
+      "name": "Plexamp",
+      "url": "http://localhost:32500/",
+      "pauses_music": false
+    },
+    {
+      "id": "plex",
+      "name": "Plex",
+      "url": "https://app.plex.tv/desktop/"
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "url": "https://www.youtube.com/"
+    },
+    {
+      "id": "teams",
+      "name": "Teams",
+      "url": "https://teams.microsoft.com/"
+    },
+    {
+      "id": "homeassistant",
+      "name": "Home Assistant",
+      "url": "http://homeassistant.local:8123/",
+      "pauses_music": false
+    },
+    {
+      "id": "netflix",
+      "name": "Netflix",
+      "url": "https://www.netflix.com/"
+    }
+  ],
+  "video_lock": true
+}

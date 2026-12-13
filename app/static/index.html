@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="gloss">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Head Unit</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div id="clock" class="num">--:--</div>
+    <div id="fmt" class="readout hidden"><span class="lamp"></span><span id="fmt-text"></span></div>
+    <button id="clim-chip" class="readout" aria-label="Climate"><span class="lamp is-blue"></span><b id="clim-word">Cool</b>&nbsp;· Fan <span id="clim-fan">2</span></button>
+    <div id="conn" class="readout warn hidden"><span class="lamp is-amber"></span><span id="conn-text"></span></div>
+  </header>
+
+  <main>
+    <!-- Now Playing -->
+    <section id="view-now" class="view active">
+      <div class="now">
+        <div class="strip ribs-v"></div>
+        <div class="bezel art"><div class="well">
+          <img id="np-art" alt="" class="hidden">
+          <svg id="np-art-empty" viewBox="0 0 400 400" aria-hidden="true">
+            <rect width="400" height="400" class="rec-bg"/>
+            <g class="rec-grooves"><circle cx="200" cy="200" r="170"/><circle cx="200" cy="200" r="140"/><circle cx="200" cy="200" r="110"/><circle cx="200" cy="200" r="80"/></g>
+            <circle cx="200" cy="200" r="46" class="rec-label"/><circle cx="200" cy="200" r="6" class="rec-hole"/>
+          </svg>
+        </div></div>
+        <div class="np-info">
+          <div class="label dim">Now Playing<span id="np-source"></span></div>
+          <div id="np-title" class="np-title">Nothing playing</div>
+          <div id="np-artist" class="np-artist">Pick an album in Library</div>
+          <div id="np-album" class="np-album"></div>
+
+          <div class="bezel gauge"><div class="well">
+            <div id="np-bar" class="gauge-track">
+              <div class="ticks"></div>
+              <div class="rail"></div>
+              <div id="np-trail" class="trail"></div>
+              <div id="np-needle" class="needle"></div>
+            </div>
+            <div class="gauge-times num"><b id="np-elapsed">0:00</b><span id="np-remaining">-0:00</span></div>
+          </div></div>
+
+          <div class="transport">
+            <button class="ctl small" data-act="random" id="btn-random" aria-label="Shuffle">
+              <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
+            <button class="ctl" data-act="prev" aria-label="Previous">
+              <svg viewBox="0 0 24 24"><path class="solid" d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+            <button class="hub" data-act="toggle" aria-label="Play or pause"><span class="hub-face">
+              <svg id="ico-play" viewBox="0 0 24 24"><path class="solid" d="M8 5v14l11-7z"/></svg>
+              <svg id="ico-pause" viewBox="0 0 24 24" class="hidden"><path class="solid" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+            </span></button>
+            <button class="ctl" data-act="next" aria-label="Next">
+              <svg viewBox="0 0 24 24"><path class="solid" d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+            <button class="ctl small" data-act="repeat" id="btn-repeat" aria-label="Repeat">
+              <svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
+          </div>
+
+          <div id="np-signal" class="signal"></div>
+        </div>
+        <div class="strip ribs-v"></div>
+      </div>
+    </section>
+
+    <!-- Library -->
+    <section id="view-library" class="view">
+      <div class="lib-head">
+        <button id="lib-back" class="back hidden" aria-label="Back">
+          <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div id="lib-title" class="lib-title">Artists</div>
+        <button id="lib-refresh" class="pill label">Rescan</button>
+      </div>
+      <div id="lib-body" class="lib-body"></div>
+    </section>
+
+    <!-- Radio -->
+    <section id="view-radio" class="view">
+      <div class="radio">
+        <div class="strip ribs-v"></div>
+        <div class="radio-main">
+          <div class="radio-head">
+            <div>
+              <div class="label dim">FM Radio</div>
+              <div class="radio-freq num"><span id="rf-freq">101.1</span><small>FM</small></div>
+              <div id="rf-status" class="readout"><span class="lamp"></span><span id="rf-status-text">Demo: no tuner connected</span></div>
+            </div>
+            <div class="transport">
+              <button class="ctl" id="rf-seek-down" aria-label="Down"><svg viewBox="0 0 24 24"><path class="solid" d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+              <button class="hub" id="rf-play" aria-label="Play or stop radio"><span class="hub-face">
+                <svg id="rf-ico-play" viewBox="0 0 24 24"><path class="solid" d="M8 5v14l11-7z"/></svg>
+                <svg id="rf-ico-stop" viewBox="0 0 24 24" class="hidden"><path class="solid" d="M6 6h12v12H6z"/></svg>
+              </span></button>
+              <button class="ctl" id="rf-seek-up" aria-label="Up"><svg viewBox="0 0 24 24"><path class="solid" d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+            </div>
+          </div>
+          <div class="bezel rf-dial"><div class="well">
+            <div id="rf-band" class="rf-band">
+              <div class="rf-ticks"></div>
+              <div id="rf-scale" class="rf-scale num"></div>
+              <div id="rf-needle" class="rf-needle"></div>
+            </div>
+          </div></div>
+          <div id="rf-presets" class="presets"></div>
+          <div class="np-album">Tap a preset to tune. Hold it to save the current station.</div>
+        </div>
+        <div class="strip ribs-v"></div>
+      </div>
+    </section>
+
+    <!-- Apps -->
+    <section id="view-apps" class="view">
+      <div class="apps">
+        <div class="label dim apps-title">Apps</div>
+        <div id="apps-grid" class="apps-grid"></div>
+        <div id="apps-note" class="np-album"></div>
+      </div>
+    </section>
+
+    <!-- Engine (opened from Apps) -->
+    <section id="view-engine" class="view">
+      <div class="engine">
+        <div class="eng-dials">
+          <div class="egauge big bezel round"><div class="well round">
+            <svg id="tach-svg" viewBox="0 0 260 260"></svg>
+            <div class="egauge-read"><span id="eng-rpm" class="v num">0</span><span class="label dim">RPM</span></div>
+          </div></div>
+          <div class="egauge bezel round"><div class="well round">
+            <svg id="temp-svg" viewBox="0 0 260 260"></svg>
+            <div class="egauge-read"><span id="eng-coolant" class="v num">--</span><span class="label dim">Water °F</span></div>
+          </div></div>
+        </div>
+        <div class="eng-side">
+          <div class="eng-head">
+            <div class="readout"><span id="eng-lamp" class="lamp"></span><span id="eng-msg">Looking for the OBD adapter</span></div>
+            <button id="eng-codes-btn" class="pill label">Trouble codes</button>
+          </div>
+          <div id="eng-tiles" class="eng-tiles"></div>
+        </div>
+      </div>
+      <div id="eng-codes" class="eng-codes hidden">
+        <div class="bezel"><div class="well">
+          <div class="eng-codes-head">
+            <div class="np-title">Trouble codes</div>
+            <button id="eng-codes-close" class="pill label">Close</button>
+          </div>
+          <div id="eng-codes-body" class="eng-codes-body"></div>
+          <div class="eng-codes-foot">
+            <button id="eng-clear" class="pill label hidden">Clear codes</button>
+            <span id="eng-clear-confirm" class="hidden"><span class="warn">Clear all codes and turn off the check engine light?</span>
+              <button id="eng-clear-yes" class="pill label">Yes, clear</button><button id="eng-clear-no" class="pill label">Cancel</button></span>
+          </div>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- Settings (opened from Apps) -->
+    <section id="view-settings" class="view">
+      <div class="settings">
+        <div class="label dim">Settings</div>
+        <div class="set-row">
+          <div><div class="set-name">Truck name</div><div class="set-sub dim">Shown on the startup screen if there's no emblem picture.</div></div>
+          <button id="set-name" class="pill set-value" data-field="name"></button>
+        </div>
+        <div class="set-row">
+          <div><div class="set-name">Startup emblem</div><div class="set-sub dim">A photo or logo of your truck's emblem (PNG or JPG). White around the edges is removed.</div></div>
+          <div class="set-emblem">
+            <canvas id="set-emblem-preview" class="hidden"></canvas>
+            <label class="pill label">Choose picture<input id="set-emblem-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
+            <button id="set-emblem-remove" class="pill label hidden">Remove</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div><div class="set-name">Video only in Park</div><div id="set-video-sub" class="set-sub dim">YouTube, Netflix, Plex and Teams open only while the truck is stopped. Music, radio, cameras and the Engine screen always work.</div></div>
+          <button id="set-video" class="toggle" role="switch" aria-checked="true"><span></span></button>
+        </div>
+        <div id="set-video-confirm" class="set-confirm hidden">
+          <span class="warn">Turn off the safety lock?</span> Video could then play while driving. Only do this if the screen can't be seen from the driver's seat, or you'll only watch while parked.
+          <div class="set-confirm-btns"><button id="set-video-off" class="pill label">Turn it off</button><button id="set-video-keep" class="pill label">Keep it on</button></div>
+        </div>
+        <div class="set-row">
+          <div><div class="set-name">Home Assistant address</div><div class="set-sub dim">Your Home Assistant link, e.g. 192.168.1.20:8123 or your Nabu Casa address.</div></div>
+          <button id="set-ha" class="pill set-value" data-field="homeassistant_url"></button>
+        </div>
+        <div id="set-msg" class="np-album"></div>
+      </div>
+      <!-- touch keyboard for text settings -->
+      <div id="kb" class="kb hidden">
+        <div class="kb-top"><div id="kb-label" class="label dim"></div><div id="kb-text" class="kb-text"></div></div>
+        <div id="kb-keys" class="kb-keys"></div>
+      </div>
+    </section>
+
+    <!-- Cameras -->
+    <section id="view-cameras" class="view">
+      <div id="cam-grid" class="cam-grid"></div>
+    </section>
+
+    <!-- Climate -->
+    <section id="view-climate" class="view">
+      <div class="climate">
+        <div class="strip ribs-v"></div>
+        <div class="dialctl">
+          <button class="ctl" id="temp-down" aria-label="Cooler"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+          <div class="dial bezel round"><div class="well round">
+            <svg id="dial-svg" viewBox="0 0 260 260"></svg>
+            <div class="dial-read"><span id="dial-word" class="v">Cool</span><span class="label dim">Temp</span></div>
+          </div></div>
+          <button class="ctl" id="temp-up" aria-label="Warmer"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+        </div>
+        <div class="clim-info">
+          <div class="label dim">Climate</div>
+          <div id="clim-line" class="np-title">Cool, fan on 2</div>
+          <div class="np-album">Preview only: not connected to the A/C yet.</div>
+          <div class="fan">
+            <div id="fan-bars" class="fan-bars"><i></i><i></i><i></i><i></i></div>
+            <div class="fan-read"><span class="label dim">Fan</span><span id="fan-val" class="v num">2</span></div>
+            <button class="ctl" id="fan-down" aria-label="Slower"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+            <button class="ctl" id="fan-up" aria-label="Faster"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+          </div>
+        </div>
+        <div class="strip ribs-v"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav id="dock">
+    <button class="dock-btn active" data-view="now"><span class="spokes"></span>Now Playing</button>
+    <button class="dock-btn" data-view="library"><span class="spokes"></span>Library</button>
+    <button class="dock-btn" data-view="radio"><span class="spokes"></span>Radio</button>
+    <button class="dock-btn" data-view="apps"><span class="spokes"></span>Apps</button>
+    <button class="dock-btn" data-view="cameras"><span class="spokes"></span>Cameras</button>
+    <button class="dock-btn" data-view="climate"><span class="spokes"></span>Climate</button>
+  </nav>
+</div>
+
+<!-- Startup screen: grille bars light up, then the emblem (emblem.png in the project folder) -->
+<div id="boot" aria-hidden="true">
+  <div class="boot-inner">
+    <div class="boot-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="boot-mark">
+      <canvas id="boot-emblem" class="hidden"></canvas>
+      <div id="boot-name" class="boot-name hidden"></div>
+    </div>
+  </div>
+</div>
+<script src="/static/app.js"></script>
+<!-- Goodbye: plays when the truck is switched off, then the screen goes dark -->
+<div id="bye" class="hidden" aria-hidden="true">
+  <div class="boot-inner">
+    <div class="boot-bars bye-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="boot-mark bye-mark"><canvas id="bye-emblem" class="hidden"></canvas><div id="bye-name" class="boot-name hidden"></div></div>
+  </div>
+</div>
+</body>
+</html>
