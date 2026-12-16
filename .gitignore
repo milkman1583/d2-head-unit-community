@@ -7,3 +7,4 @@ __pycache__/
 .venv/
 config.backup*.json
 emblem-custom.*
+emblem.png
