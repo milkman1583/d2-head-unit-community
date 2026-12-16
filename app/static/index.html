@@ -135,6 +135,7 @@
         <div class="eng-side">
           <div class="eng-head">
             <div class="readout"><span id="eng-lamp" class="lamp"></span><span id="eng-msg">Looking for the OBD adapter</span></div>
+            <button id="eng-mil" class="eng-mil hidden"><span class="lamp is-red"></span><span id="eng-mil-text"></span></button>
             <button id="eng-codes-btn" class="pill label">Trouble codes</button>
           </div>
           <div id="eng-tiles" class="eng-tiles"></div>
@@ -153,6 +154,17 @@
               <button id="eng-clear-yes" class="pill label">Yes, clear</button><button id="eng-clear-no" class="pill label">Cancel</button></span>
           </div>
         </div></div>
+      </div>
+    </section>
+
+    <!-- Switches: lights and exhaust valve (opened from Apps) -->
+    <section id="view-switches" class="view">
+      <div class="switches">
+        <div class="sw-head">
+          <div class="label dim">Switches</div>
+          <div class="readout"><span id="sw-lamp" class="lamp"></span><span id="sw-msg"></span></div>
+        </div>
+        <div id="sw-grid" class="sw-grid"></div>
       </div>
     </section>
 
@@ -183,6 +195,17 @@
         <div class="set-row">
           <div><div class="set-name">Home Assistant address</div><div class="set-sub dim">Your Home Assistant link, e.g. 192.168.1.20:8123 or your Nabu Casa address.</div></div>
           <button id="set-ha" class="pill set-value" data-field="homeassistant_url"></button>
+        </div>
+        <div class="set-row">
+          <div><div class="set-name">Software updates</div><div id="upd-version" class="set-sub dim"></div></div>
+          <div class="set-emblem">
+            <button id="upd-check" class="pill label">Check for updates</button>
+            <button id="upd-install" class="pill label hidden">Install update</button>
+          </div>
+        </div>
+        <div id="upd-box" class="set-confirm hidden">
+          <div id="upd-text"></div>
+          <div class="set-confirm-btns"><button id="upd-back" class="pill label hidden">Go back to the previous version</button></div>
         </div>
         <div id="set-msg" class="np-album"></div>
       </div>

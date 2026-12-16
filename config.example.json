@@ -69,5 +69,31 @@
       "url": "https://www.netflix.com/"
     }
   ],
-  "video_lock": true
+  "video_lock": true,
+  "switches": [
+    {
+      "id": "accent",
+      "name": "Accent lights",
+      "kind": "switch",
+      "channel": 1
+    },
+    {
+      "id": "interior",
+      "name": "Interior lights",
+      "kind": "switch",
+      "channel": 2
+    },
+    {
+      "id": "exhaust",
+      "name": "Exhaust valve",
+      "kind": "valve",
+      "open_channel": 3,
+      "close_channel": 4,
+      "pulse_seconds": 4,
+      "labels": [
+        "Quiet",
+        "Loud"
+      ]
+    }
+  ]
 }

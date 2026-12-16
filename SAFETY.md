@@ -32,6 +32,23 @@ how it's wired and used in your vehicle.
 - Relay boards: let the small relays switch the **coils of proper automotive
   relays**. Don't run headlights, fans or motors straight through them.
 
+## Switches (lights, exhaust valve)
+
+- **Never connect headlights, brake lights, turn signals or anything the truck needs
+  to be driven safely to the relay board.** Keep those on their normal switches. The
+  board is for extras: accent and interior lights, fog lights with their own switch
+  as a backup, an exhaust cutout valve.
+- If the head unit stops talking to the board for 10 seconds, every relay turns off.
+  All lights on the board also turn off at key off.
+- The board's relays only switch the coils of 30–40 A automotive relays. Fuse each
+  load's power wire for that load (for example 10–15 A for a pair of LED light bars,
+  as the light's maker recommends; an exhaust cutout motor usually 10 A).
+
+## Software updates
+
+- **Check for updates** in Settings only installs while the truck is stopped. If a new
+  version doesn't start, the previous one is put back by itself.
+
 ## Engine computer
 
 - The Engine screen only **reads** data, except **Clear codes**, which asks you

@@ -8,11 +8,12 @@ manifold pressure, timing) are read every pass and the slow-changing ones
 Works with an OBDLink on USB (/dev/ttyUSB*) or Bluetooth (/dev/rfcomm*). With
 no adapter found, it runs a clearly-labelled demo so the screen can be tested.
 """
-import glob
 import math
 import random
 import threading
 import time
+
+import ports
 
 try:
     import obd
@@ -41,7 +42,8 @@ PIDS = {
 
 
 def find_ports():
-    return sorted(glob.glob("/dev/ttyUSB*") + glob.glob("/dev/ttyACM*") + glob.glob("/dev/rfcomm*"))
+    """USB/Bluetooth serial ports, minus the one the relay board is using."""
+    return ports.free_ports()
 
 
 class Engine:
@@ -56,15 +58,19 @@ class Engine:
         self._lock = threading.Lock()
         self._busy = threading.Lock()  # one conversation with the adapter at a time
         self._demo_t0 = time.time()
-        self._last_try = 0
+        self._last_try = time.time() - 5   # first look after ~5 s, once the relay board has claimed its port
+        self.mil = None             # check engine light on/off (None: unknown)
+        self.dtc_count = None       # stored trouble codes
+        # Demo mode pretends there's one stored code, so Clear codes can be tried in the VM.
+        self._demo_codes = [{"code": "P0442", "text": "Evaporative emission system small leak (demo code)"}]
         threading.Thread(target=self._run, daemon=True).start()
 
     # -- connection ---------------------------------------------------------------
     def _connect(self):
         if obd is None:
             return False
-        ports = [self.port] if self.port else find_ports()
-        for p in ports:
+        candidates = [self.port] if self.port else find_ports()
+        for p in candidates:
             try:
                 c = obd.OBD(p, fast=False, timeout=1.0, check_voltage=False)
             except Exception:
@@ -89,7 +95,9 @@ class Engine:
             if self.conn is None:
                 if time.time() - self._last_try > 10:
                     self._last_try = time.time()
-                    if self._connect():
+                    with ports.probe_lock:
+                        found = self._connect()
+                    if found:
                         continue
                 if find_ports():
                     # Adapter plugged in but the engine computer isn't answering (key off?).
@@ -113,6 +121,10 @@ class Engine:
                         r = self.conn.query(getattr(obd.commands, name))
                         if not r.is_null():
                             fresh[k] = round(conv(r.value), dec)
+                    if tick % 40 == 0:
+                        st = self.conn.query(obd.commands.STATUS)
+                        if not st.is_null():
+                            self.mil, self.dtc_count = bool(st.value.MIL), int(st.value.DTC_count)
                     if tick % 4 == 0:
                         v = self.conn.query(obd.commands.ELM_VOLTAGE)
                         if not v.is_null():
@@ -129,6 +141,7 @@ class Engine:
                 except Exception:
                     pass
                 self.conn, self.mode = None, "searching"
+                self.mil = self.dtc_count = None
                 self.message = "Lost the engine computer. Reconnecting…"
                 time.sleep(2)
 
@@ -150,7 +163,12 @@ class Engine:
     # -- API ------------------------------------------------------------------------
     def status(self):
         with self._lock:
+            if self.mode == "demo":
+                mil, count = bool(self._demo_codes), len(self._demo_codes)
+            else:
+                mil, count = self.mil, self.dtc_count
             return {"mode": self.mode, "message": self.message, "values": dict(self.values),
+                    "mil": mil, "dtc_count": count,
                     "age": round(time.time() - self.updated, 1) if self.updated else None,
                     "unsupported": sorted(self.unsupported)}
 
@@ -158,7 +176,7 @@ class Engine:
         """Stored trouble codes, with GM/generic descriptions."""
         if self.mode != "live" or self.conn is None:
             if self.mode == "demo":
-                return {"ok": True, "demo": True, "mil": False, "codes": []}
+                return {"ok": True, "demo": True, "mil": bool(self._demo_codes), "codes": list(self._demo_codes)}
             return {"ok": False, "message": "Not connected to the engine computer"}
         with self._busy:
             st = self.conn.query(obd.commands.STATUS)
@@ -168,8 +186,14 @@ class Engine:
         return {"ok": True, "mil": mil, "codes": codes}
 
     def clear_codes(self):
+        if self.mode == "demo":
+            self._demo_codes = []
+            return {"ok": True, "message": "Demo: codes cleared. (With the adapter connected, this clears the real engine computer.)"}
         if self.mode != "live" or self.conn is None:
             return {"ok": False, "message": "Not connected to the engine computer"}
         with self._busy:
-            r = self.conn.query(obd.commands.CLEAR_DTC)
+            self.conn.query(obd.commands.CLEAR_DTC)
+            st = self.conn.query(obd.commands.STATUS)
+            if not st.is_null():
+                self.mil, self.dtc_count = bool(st.value.MIL), int(st.value.DTC_count)
         return {"ok": True, "message": "Codes cleared. The check engine light turns off if the fault is gone."}

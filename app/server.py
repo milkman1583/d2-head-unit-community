@@ -21,6 +21,8 @@ from focus import Focus
 from engine import Engine
 from power import Power
 from drive import Drive
+from switches import Switches
+from updates import Updates
 import carplay
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -49,7 +51,10 @@ plexamp = Plexamp(CONFIG.get("plexamp", {}).get("url", "http://localhost:32500")
 focus = Focus(music, radio, plexamp, CONFIG.get("music_dir", "~/Music"))
 engine = Engine(CONFIG.get("engine", {}).get("port"))
 drive = Drive(engine, lambda: CONFIG)
+switches = Switches(lambda: CONFIG)
 power = Power(focus, CONFIG.get("power", {}).get("sleep_command", ["systemctl", "suspend"]))
+power.on_key_off.append(switches.all_off)
+updates = Updates(ROOT, drive)
 
 DEFAULT_APPS = [
     {"id": "plexamp", "name": "Plexamp", "url": "http://localhost:32500/", "pauses_music": False},
@@ -444,6 +449,52 @@ def power_key_off(test: bool = False):
 @app.post("/api/power/key-on")
 def power_key_on():
     return power.key_on()
+
+
+# --- software updates (Settings) -----------------------------------------------
+@app.get("/api/updates")
+def updates_status():
+    return updates.status()
+
+
+@app.post("/api/updates/check")
+def updates_check():
+    return updates.check()
+
+
+@app.post("/api/updates/install")
+def updates_install():
+    return updates.install()
+
+
+@app.post("/api/updates/previous")
+def updates_previous():
+    prev = updates.last_result().get("previous")
+    if not prev:
+        return {"ok": False, "message": "There's no earlier version to go back to yet."}
+    return updates.install(to=prev)
+
+
+# --- switches: lights and exhaust valve ------------------------------------------
+@app.get("/api/switches")
+def switches_status():
+    return switches.status()
+
+
+class SwitchSet(BaseModel):
+    state: str
+
+
+@app.post("/api/switches/{sid}")
+def switches_set(sid: str, body: SwitchSet):
+    try:
+        return switches.set(sid, body.state)
+    except KeyError:
+        raise HTTPException(404, "No such switch")
+    except ValueError:
+        raise HTTPException(400, "Unknown position")
+    except Exception as e:
+        raise HTTPException(503, f"The relay board didn't answer: {e}")
 
 
 # --- engine (OBD-II) ----------------------------------------------------------

@@ -549,6 +549,10 @@ async function renderApps() {
       <div><div class="app-name">${esc(a.name)}</div><div class="app-sub ${lockedNow ? "readout" : "dim"}">${sub}</div></div>
     </div></button>`;
   }).join("");
+  html += `<button class="app-tile bezel" data-view="switches"><div class="well">
+      <div class="app-mark accent">L</div>
+      <div><div class="app-name">Switches</div><div class="app-sub dim">Lights and exhaust valve</div></div>
+    </div></button>`;
   html += `<button class="app-tile bezel" data-view="settings"><div class="well">
       <div class="app-mark">S</div>
       <div><div class="app-name">Settings</div><div class="app-sub dim">Name, emblem, safety, addresses</div></div>
@@ -580,6 +584,7 @@ async function renderApps() {
   if (appsNotice) { $("apps-note").innerHTML = appsNotice; appsNotice = ""; }
   $("apps-grid").querySelector('[data-view="engine"]').addEventListener("click", () => showView("engine"));
   $("apps-grid").querySelector('[data-view="settings"]').addEventListener("click", () => showView("settings"));
+  $("apps-grid").querySelector('[data-view="switches"]').addEventListener("click", () => showView("switches"));
   $("apps-grid").querySelector("[data-carplay]").addEventListener("click", async () => {
     const r = await post("/api/carplay/launch").catch(() => ({ message: "Couldn't reach the head unit service" }));
     $("apps-note").textContent = r.message;
@@ -658,6 +663,11 @@ async function pollEngine() {
   const lamp = $("eng-lamp");
   lamp.className = "lamp " + (e.mode === "live" ? "is-green" : "is-amber");
   $("eng-msg").textContent = e.message;
+  // Check engine lamp: red when the engine computer has the light on.
+  const n = e.dtc_count ?? 0;
+  $("eng-mil").classList.toggle("hidden", !e.mil && !n);
+  $("eng-mil-text").textContent = e.mil ? `Check engine · ${n} code${n === 1 ? "" : "s"}` : `${n} stored code${n === 1 ? "" : "s"}`;
+  $("eng-codes-btn").textContent = n ? `Trouble codes (${n})` : "Trouble codes";
   $("eng-rpm").textContent = v.rpm ?? "--";
   $("eng-coolant").textContent = v.coolant ?? "--";
   $("eng-coolant").classList.toggle("hot", (v.coolant ?? 0) >= 230);
@@ -681,14 +691,15 @@ async function loadCodes() {
   $("eng-codes-body").innerHTML = `<div class="dim">Asking the engine computer…</div>`;
   const r = await api("/api/engine/codes").catch(() => ({ ok: false, message: "Couldn't reach the head unit service" }));
   if (!r.ok) { $("eng-codes-body").innerHTML = `<div class="dim">${esc(r.message)}</div>`; return; }
-  if (r.demo) { $("eng-codes-body").innerHTML = `<div class="dim">Demo mode: plug in the OBDLink adapter to read real codes.</div>`; return; }
-  const mil = r.mil ? `<div class="warn">Check engine light is ON.</div>` : `<div class="dim">Check engine light is off.</div>`;
+  const demo = r.demo ? `<div class="dim">Demo mode: this is a pretend code so you can try clearing it.</div>` : "";
+  const mil = demo + r.mil ? `<div class="warn">Check engine light is ON.</div>` : `<div class="dim">Check engine light is off.</div>`;
   $("eng-codes-body").innerHTML = mil + (r.codes.length
     ? r.codes.map((c) => `<div class="eng-code"><b>${esc(c.code)}</b><span>${esc(c.text || "No description")}</span></div>`).join("")
     : `<div class="eng-code"><span>No stored codes.</span></div>`);
   $("eng-clear").classList.toggle("hidden", !r.codes.length && !r.mil);
 }
 $("eng-codes-btn").addEventListener("click", loadCodes);
+$("eng-mil").addEventListener("click", loadCodes);
 $("eng-codes-close").addEventListener("click", () => $("eng-codes").classList.add("hidden"));
 $("eng-clear").addEventListener("click", () => { $("eng-clear").classList.add("hidden"); $("eng-clear-confirm").classList.remove("hidden"); });
 $("eng-clear-no").addEventListener("click", () => { $("eng-clear-confirm").classList.add("hidden"); $("eng-clear").classList.remove("hidden"); });
@@ -851,4 +862,86 @@ document.querySelectorAll(".set-value").forEach((b) => b.addEventListener("click
     if (name === "settings") { $("set-msg").textContent = ""; loadSettings(); }
     else $("kb").classList.add("hidden");
   };
+}
+
+// ---------------------------------------------------------------- switches
+// Lights and the exhaust valve, through the relay board (demo without one).
+let swTimer = null;
+function renderSwitches(d) {
+  $("sw-lamp").className = "lamp " + (d.mode === "live" ? "is-green" : "is-amber");
+  $("sw-msg").textContent = d.message;
+  $("sw-grid").innerHTML = d.switches.map((s) => {
+    if (s.kind === "valve") {
+      const [closedLabel, openLabel] = s.labels || ["Closed", "Open"];
+      const moving = s.state === "moving";
+      const sub = moving ? "Moving…" : s.state === "unknown" ? "Position not known yet" : (s.state === "open" ? openLabel : closedLabel);
+      return `<div class="sw-tile bezel"><div class="well">
+        <div><div class="sw-name">${esc(s.name)}</div><div class="sw-sub dim">${esc(sub)}</div></div>
+        <div class="sw-seg">
+          <button data-sw="${esc(s.id)}" data-to="closed" class="${s.state === "closed" ? "on" : ""}" ${moving ? "disabled" : ""}>${esc(closedLabel)}</button>
+          <button data-sw="${esc(s.id)}" data-to="open" class="${s.state === "open" ? "on" : ""}" ${moving ? "disabled" : ""}>${esc(openLabel)}</button>
+        </div></div></div>`;
+    }
+    const on = s.state === "on";
+    return `<div class="sw-tile bezel"><div class="well">
+      <div><div class="sw-name">${esc(s.name)}</div><div class="sw-sub dim">${on ? "On" : "Off"}</div></div>
+      <button class="toggle" role="switch" aria-checked="${on}" data-sw="${esc(s.id)}" data-to="${on ? "off" : "on"}"><span></span></button>
+    </div></div>`;
+  }).join("");
+}
+async function pollSwitches() {
+  try { renderSwitches(await api("/api/switches")); } catch (e) {}
+}
+$("sw-grid").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-sw]"); if (!b || b.disabled) return;
+  try { renderSwitches(await post("/api/switches/" + encodeURIComponent(b.dataset.sw), { state: b.dataset.to })); }
+  catch (err) { $("sw-msg").textContent = "The relay board didn't answer."; }
+});
+{
+  const _showSw = showView;
+  showView = function (name) {
+    _showSw(name);
+    clearInterval(swTimer); swTimer = null;
+    if (name === "switches") { pollSwitches(); swTimer = setInterval(pollSwitches, 1000); }
+  };
+}
+
+// ---------------------------------------------------------------- software updates
+async function loadUpdates() {
+  let u;
+  try { u = await api("/api/updates"); } catch (e) { return; }
+  const v = u.version || {};
+  $("upd-version").textContent = !v.git ? "This copy wasn't installed from GitHub, so it can't update itself."
+    : v.commit ? `Version ${v.commit}, ${v.date}: ${v.subject}` : "Version unknown";
+  $("upd-check").classList.toggle("hidden", !v.git);
+  $("upd-install").classList.add("hidden");
+  const last = u.last || {};
+  const box = $("upd-box");
+  if (last.result && last.result !== "installing" && Date.now() / 1000 - (last.time || 0) < 24 * 3600) {
+    box.classList.remove("hidden");
+    $("upd-text").innerHTML = last.result === "ok" ? esc(last.message) : `<span class="warn">${esc(last.message)}</span>`;
+  } else box.classList.add("hidden");
+  $("upd-back").classList.toggle("hidden", !v.previous);
+  if (v.previous) box.classList.remove("hidden");
+}
+$("upd-check").addEventListener("click", async () => {
+  $("upd-box").classList.remove("hidden");
+  $("upd-text").textContent = "Checking GitHub…";
+  const r = await post("/api/updates/check").catch(() => ({ ok: false, message: "Couldn't reach the head unit service" }));
+  if (!r.ok) { $("upd-text").innerHTML = `<span class="warn">${esc(r.message)}</span>`; return; }
+  $("upd-text").innerHTML = esc(r.message) + (r.changes && r.changes.length
+    ? "<ul class='upd-list'>" + r.changes.map((c) => `<li>${esc(c.subject)} <span class="dim">(${esc(c.date)})</span></li>`).join("") + "</ul>" : "");
+  $("upd-install").classList.toggle("hidden", !r.count);
+});
+async function startUpdate(url) {
+  const r = await post(url).catch(() => ({ ok: false, message: "Couldn't reach the head unit service" }));
+  $("upd-box").classList.remove("hidden");
+  $("upd-text").innerHTML = r.ok ? esc(r.message) : `<span class="warn">${esc(r.message)}</span>`;
+  if (r.ok) { $("upd-install").classList.add("hidden"); $("upd-check").classList.add("hidden"); }
+}
+$("upd-install").addEventListener("click", () => startUpdate("/api/updates/install"));
+$("upd-back").addEventListener("click", () => startUpdate("/api/updates/previous"));
+{
+  const _showUpd = showView;
+  showView = function (name) { _showUpd(name); if (name === "settings") loadUpdates(); };
 }

@@ -24,6 +24,7 @@ class Power:
         self.since = time.time()
         self.test = False
         self._lock = threading.Lock()
+        self.on_key_off = []       # other things to switch off at key off (e.g. lights)
 
     def status(self):
         return {"state": self.state, "since": self.since, "test": self.test,
@@ -35,6 +36,11 @@ class Power:
                 return self.status()
             self.state, self.since, self.test = "goodbye", time.time(), test
         self.focus.quiet()
+        for hook in self.on_key_off:
+            try:
+                hook()
+            except Exception:
+                pass
         threading.Thread(target=self._after_goodbye, daemon=True).start()
         return self.status()
 

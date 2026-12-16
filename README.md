@@ -27,7 +27,12 @@ buying any hardware.
   Plex, Teams and Home Assistant, each full screen with a chrome Home button.
 - **One source at a time,** like a factory stereo: starting one pauses the others.
 - **Engine screen:** tachometer, water temperature, battery voltage, throttle,
-  timing, fuel trims and trouble codes from the engine computer (OBD-II).
+  timing, fuel trims, a check engine lamp, and reading and clearing trouble codes
+  (OBD-II).
+- **Switches:** lights and an electric exhaust valve (quiet/loud) through an ESP32
+  relay board. See [docs/SWITCHES.md](docs/SWITCHES.md).
+- **Updates from GitHub** with one button in Settings, with automatic roll-back if an
+  update doesn't start.
 - **Cameras:** front and rear views.
 - **Climate screen** (preview: wiring to your A/C controls is up to you).
 - **Settings:** truck name, your emblem picture, the video safety lock and your
@@ -56,9 +61,12 @@ so you can paste commands.
 ## Install in the truck (mini PC)
 
 1. Put **Debian 13** (desktop) on the mini PC, with automatic login.
-2. Copy this folder to it, plug in your USB-to-optical (or USB DAC) adapter, then:
+2. Download the project **with git**, so it can update itself later. Plug in your
+   USB-to-optical (or USB DAC) adapter, then:
    ```bash
-   bash setup.sh --target pc --music ~/Music
+   sudo apt install -y git
+   git clone https://github.com/milkman1583/d2-head-unit-community.git ~/head-unit
+   cd ~/head-unit && bash setup.sh --target pc --music ~/Music
    ```
    Add `--audio-card NAME` if you have more than one USB audio device (`aplay -l`
    lists them).
@@ -67,6 +75,17 @@ so you can paste commands.
 4. Optional extras: `bash tools/install-plexamp.sh` (needs a Plex Pass).
 
 A **Raspberry Pi 5** with a HiFiBerry Digi2 Pro also works: `bash setup.sh --target pi`.
+
+## Getting updates
+
+Open **Apps → Settings → Check for updates**. It lists what's new and installs it with
+one tap (only while the truck is stopped). If the new version doesn't start, the head
+unit goes back to the previous one by itself, and **Go back to the previous version**
+is there if you don't like a change.
+
+If you keep your own copy of the project in a **private** GitHub repository, run
+`bash tools/setup-updates.sh` once: it makes a read-only key and tells you where to
+add it on GitHub.
 
 See [docs/HARDWARE.md](docs/HARDWARE.md) for parts and power wiring, and
 [docs/CONFIG.md](docs/CONFIG.md) for every setting.
@@ -95,6 +114,9 @@ app/                 the head unit (Python back end + touch interface)
   focus.py           one-source-at-a-time rules
   drive.py           video-only-in-Park safety lock
   power.py           key off / key on (goodbye animation, sleep)
+  switches.py        lights and exhaust valve (relay board)
+  updates.py         Check for updates / install / go back
+firmware/            program for the ESP32 relay board
 tools/               installers, kiosk launcher, kiosk browser extension
 docs/                hardware, settings, starter prompt for Claude
 setup.sh             installer (pc, vm or pi)

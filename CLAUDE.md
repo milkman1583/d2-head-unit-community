@@ -20,6 +20,11 @@ look at. Read SAFETY.md once; its rules apply to everything you add.
     slow, so fast values are polled every pass and slow ones every fourth.
   - `drive.py`: **video only in Park** (see Safety rules below).
   - `power.py`: key off → quiet all sources → goodbye animation → sleep; key on → startup.
+  - `switches.py`: lights and exhaust valve through the ESP32 relay board
+    (`firmware/relay-board/relay-board.ino`, line commands over USB serial, 10 s
+    watchdog). `ports.py` keeps it and the OBD reader off each other's serial ports.
+  - `updates.py` + `tools/update.sh`: Settings → Check for updates (git fetch; install
+    runs outside the service, restarts it, rolls back if it doesn't answer in 60 s).
   - `cameras.py` (ffmpeg → MJPEG), `carplay.py` (Carlinkit dongle + LIVI app).
 - **Front end:** plain HTML/CSS/JavaScript in `app/static/`, no build step.
   `index.html` has one `<section class="view">` per screen; `app.js` switches views with
@@ -53,6 +58,10 @@ look at. Read SAFETY.md once; its rules apply to everything you add.
   confirmation. Don't add other ways around it, and don't change the default.
 - Unknown vehicle state counts as **not parked**.
 - Never write to the engine computer except Clear codes, behind a confirmation.
+- Never put headlights, brake lights, turn signals or other driving-critical loads on
+  the relay board. A valve's two relays must never be on together.
+- A change must still start cleanly: a version that doesn't answer on /api/status
+  within 60 s is rolled back by the updater.
 - Power features (sleep, relays) must fail safe: if something isn't answering, leave
   outputs off.
 - Keep the control API on `127.0.0.1`.

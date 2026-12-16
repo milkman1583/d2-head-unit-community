@@ -234,7 +234,7 @@ main { flex: 1; position: relative; min-height: 0; }
 
 /* ---- apps --------------------------------------------------------------- */
 .apps { height: 100%; padding: 4px 48px 24px; display: flex; flex-direction: column; gap: 14px; justify-content: center; }
-.apps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.apps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .app-tile { height: 132px; border-radius: var(--radius-lg); text-align: left; }
 .app-tile > .well { display: flex; align-items: center; gap: 20px; padding: 0 24px; }
 .app-tile:active > .well { background: var(--surface-300); }
@@ -362,3 +362,20 @@ main { flex: 1; position: relative; min-height: 0; }
 .kb-row button.wide { max-width: 200px; flex: 2; }
 .kb-row button.go { background: var(--needle); color: var(--on-needle); }
 .kb-row button:active { background: var(--hairline); }
+.eng-mil { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: var(--hot); white-space: nowrap; }
+
+/* ---- switches (lights, exhaust valve) ----------------------------------------- */
+.switches { height: 100%; padding: 14px 40px 20px; display: flex; flex-direction: column; gap: 16px; overflow: auto; }
+.sw-head { display: flex; align-items: center; justify-content: space-between; }
+.sw-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.sw-tile > .well { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 22px; min-height: 112px; }
+.sw-name { font-size: 24px; font-weight: 700; }
+.sw-sub { font-size: 15px; margin-top: 4px; }
+.sw-seg { display: flex; border: 2px solid var(--trim); border-radius: 999px; overflow: hidden; flex: none; }
+.sw-seg button { min-width: 104px; height: 64px; font-size: 18px; font-weight: 700; background: var(--surface-300); }
+.sw-seg button.on { background: var(--needle); color: var(--on-needle); }
+.sw-seg button:disabled { opacity: .5; }
+.sw-tile .toggle { width: 112px; height: 64px; }
+.sw-tile .toggle span { width: 52px; height: 52px; }
+.sw-tile .toggle[aria-checked="true"] span { left: 52px; }
+.upd-list { margin: 8px 0 0 20px; font-size: 16px; line-height: 24px; }

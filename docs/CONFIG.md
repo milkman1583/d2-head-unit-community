@@ -18,6 +18,8 @@ it by hand, restart the back end: `systemctl --user restart headunit`.
 | `"engine"` | `"port"`: the OBD adapter's serial port, if it isn't found by itself (e.g. `/dev/rfcomm0` for Bluetooth). |
 | `"plexamp"` | `"url"`: Plexamp headless (default `http://localhost:32500`). |
 | `"music_dir"` | Where your music is (default `~/Music`). |
+| `"switches"` | Lights and the exhaust valve on the relay board; see [SWITCHES.md](SWITCHES.md). |
+| `"switches_port"` | The relay board's serial port, if it isn't found by itself. |
 | `"power"` | `"sleep_command"`: what runs at key off (default `["systemctl", "suspend"]`). |
 
 ## Cameras
