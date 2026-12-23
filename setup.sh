@@ -153,6 +153,8 @@ sudo usermod -aG dialout,audio "$USER"
 if [ "$KIOSK" = 1 ]; then
   step "Full-screen interface at login"
   chmod +x "$HERE/tools/kiosk.sh" 2>/dev/null || true
+  # A file made runnable here isn't a change by hand: keep updates from refusing.
+  git -C "$HERE" config core.fileMode false 2>/dev/null || true
   if [ -d "$HOME/.config/labwc" ] || [ "$TARGET" = pi ]; then
     mkdir -p "$HOME/.config/labwc"
     touch "$HOME/.config/labwc/autostart"

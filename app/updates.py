@@ -82,7 +82,7 @@ class Updates:
         d = self.drive.status([])
         if d.get("speed") is not None and d["speed"] >= 3:
             return "Updates install only while the truck is stopped."
-        if self._git("status", "--porcelain", "--untracked-files=no"):
+        if self._git("-c", "core.fileMode=false", "status", "--porcelain", "--untracked-files=no"):
             return "Some project files were changed by hand, so updating could overwrite them. Ask Claude to save or undo those changes first."
         return None
 
