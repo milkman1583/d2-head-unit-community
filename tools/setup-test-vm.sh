@@ -23,13 +23,16 @@ if [ ! -f "$KEY" ]; then
   ssh-keygen -q -t ed25519 -N "" -f "$KEY" -C "test VM"
 fi
 HOST="${REPO#*@}"; HOST="${HOST%%:*}"
-if ! $SSH -T "git@$HOST" 2>&1 | grep -qi "successfully authenticated"; then
+# (GitHub always ends this test with "no shell access", so read the words, not the exit code.)
+HELLO="$($SSH -T "git@$HOST" 2>&1 || true)"
+if ! grep -qi "successfully authenticated" <<<"$HELLO"; then
   echo
   echo "GitHub doesn't know this computer yet. Add this read-only key to the repository"
   echo "(Settings -> Deploy keys -> Add deploy key, title \"Test VM\", write access off):"
   echo
   cat "$KEY.pub"
   echo
+  [ -n "$HELLO" ] && echo "(GitHub said: $HELLO)" && echo
   echo "Then run this script again."
   exit 2
 fi
