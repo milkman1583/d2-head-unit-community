@@ -76,9 +76,13 @@ elif [ "$TARGET" = pc ]; then
     [ -n "$CARD" ] && CARD="$(cat /proc/asound/card$CARD/id)"
   fi
   if [ -z "$CARD" ]; then
-    echo "No USB audio device found. Plug in your USB-to-optical adapter, then run again"
-    echo "(or name it with --audio-card; see  aplay -l )."; exit 1
-  fi
+    echo "No USB audio device found yet: sound goes to the computer's normal output for now"
+    echo "(e.g. the screen's speaker jack). Run setup again after plugging in the USB-to-optical adapter."
+    OUTPUT='audio_output {
+    type            "pulse"
+    name            "Computer speakers"
+}'
+  else
   OUTPUT="audio_output {
     type            \"alsa\"
     name            \"$CARD\"
@@ -89,6 +93,7 @@ elif [ "$TARGET" = pc ]; then
     auto_resample   \"no\"
     auto_format     \"no\"
 }"
+  fi
 else
   OUTPUT='audio_output {
     type            "pulse"

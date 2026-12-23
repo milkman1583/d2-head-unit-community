@@ -99,9 +99,11 @@ def emblem_path():
     if not name or "/" in name or "\\" in name or name.startswith("."):
         return None
     path = ROOT / name
-    if path.suffix.lower() not in EMBLEM_TYPES or not path.is_file():
-        return None
-    return path
+    if path.suffix.lower() in EMBLEM_TYPES and path.is_file():
+        return path
+    # Nothing uploaded yet: use an emblem.png that came with the owner's own copy.
+    fallback = ROOT / "emblem.png"
+    return fallback if fallback.is_file() else None
 
 
 @app.get("/api/config")
