@@ -1,5 +1,16 @@
 // Head unit interface. Plain JavaScript, no build step: edit and reload.
 const $ = (id) => document.getElementById(id);
+
+// Fit the 1280x720 layout on smaller screens (the 7-inch is 1024x600): shrink
+// everything evenly instead of cutting off the right side. Bigger screens stay 1:1.
+function fitScreen() {
+  const z = Math.min(1, innerWidth / 1280, innerHeight / 720);
+  document.documentElement.style.zoom = z < 0.99 ? String(z) : "";
+  const app = $("app");
+  if (app) app.style.height = z < 0.99 ? `${innerHeight / z}px` : "";
+}
+fitScreen();
+addEventListener("resize", fitScreen);
 const api = async (path, opts = {}) => {
   const r = await fetch(path, opts);
   if (!r.ok) throw new Error(`${r.status} ${path}`);
@@ -937,7 +948,20 @@ async function startUpdate(url) {
   const r = await post(url).catch(() => ({ ok: false, message: "Couldn't reach the head unit service" }));
   $("upd-box").classList.remove("hidden");
   $("upd-text").innerHTML = r.ok ? esc(r.message) : `<span class="warn">${esc(r.message)}</span>`;
-  if (r.ok) { $("upd-install").classList.add("hidden"); $("upd-check").classList.add("hidden"); }
+  if (!r.ok) return;
+  $("upd-install").classList.add("hidden"); $("upd-check").classList.add("hidden");
+  // When the new version is running (or was rolled back), reload so the screen
+  // shows the new look too, not just the new back end.
+  const started = Date.now() / 1000 - 5;
+  const timer = setInterval(async () => {
+    try {
+      const last = (await api("/api/updates")).last || {};
+      if (last.result && last.result !== "installing" && (last.time || 0) >= started) {
+        clearInterval(timer); location.reload();
+      }
+    } catch (e) { /* restarting */ }
+  }, 3000);
+  setTimeout(() => clearInterval(timer), 5 * 60 * 1000);
 }
 $("upd-install").addEventListener("click", () => startUpdate("/api/updates/install"));
 $("upd-back").addEventListener("click", () => startUpdate("/api/updates/previous"));
