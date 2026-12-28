@@ -43,7 +43,7 @@ def launch(cfg):
         return {**st, "ok": False, "message": "CarPlay dongle not connected"}
     path = _app_path(cfg)
     if not path:
-        return {**st, "ok": False, "message": "LIVI is not installed yet"}
+        return {**st, "ok": False, "message": "LIVI is not installed yet (run tools/install-livi.sh)"}
     global _proc
     _proc = subprocess.Popen([path], start_new_session=True,
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
