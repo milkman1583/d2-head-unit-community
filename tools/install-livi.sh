@@ -16,6 +16,9 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 curl -fL --retry 3 -o "$TMP/install.sh" https://raw.githubusercontent.com/f-io/LIVI/main/scripts/install/install.sh
 bash "$TMP/install.sh" --desktop
+# LIVI's display program needs libseat (its developers' advice; without it LIVI quits
+# with "the compositor closed ... 32512").
+sudo apt-get install -y libseat1
 
 # The head unit opens LIVI itself; don't let it take over the screen at every login.
 rm -f "$HOME/.config/autostart/LIVI.desktop"

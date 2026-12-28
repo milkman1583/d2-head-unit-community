@@ -61,9 +61,6 @@ def launch(cfg):
     if "WAYLAND_DISPLAY" not in env and os.path.exists(os.path.join(env["XDG_RUNTIME_DIR"], "wayland-0")):
         env["WAYLAND_DISPLAY"] = "wayland-0"
     env.setdefault("DISPLAY", ":0")
-    # The head unit already runs inside a desktop that draws the screen, so LIVI runs as a
-    # normal window instead of starting its own display program (which fails there).
-    env["LIVI_NO_COMPOSITOR"] = "1"
     env.update({k: str(v) for k, v in (cfg.get("env") or {}).items()})
     if not (shutil.which("fusermount") or shutil.which("fusermount3")):
         env["APPIMAGE_EXTRACT_AND_RUN"] = "1"    # runs even without FUSE, just slower to start
